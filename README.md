@@ -22,6 +22,8 @@ PYTHONPATH=src python3 -m cartcharge status
 
 `bootstrap` 把随附数据写入空台账。`borrow-cart --input 文件` 读取一条 JSON 查询，`import`、`publish`、`rollback`、`signal` 接受同样的输入方式。`--input -` 从标准输入读取。请求结构见 [接口与数据说明](docs/SPEC.md)。
 
+同一时段的实验课用 `POST /api/borrow-cart/batch` 整批排车：每个班从自己的可用备选里拿到一台车（`dispatch.cart`）或得到 `outcome=NO_CART`；不同班不会拿到同一台车，批前报修停用或电量不够跑完全程的车不会进入备选。整批只读一个发布版号。
+
 ## 启动服务
 
 ```bash

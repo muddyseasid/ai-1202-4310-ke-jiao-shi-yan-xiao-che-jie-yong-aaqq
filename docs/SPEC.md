@@ -22,6 +22,8 @@
 
 `request` 是同一身份下的幂等键。`at` 使用 UTC Unix 秒，省略时取当前时间。`limit` 范围为 1 至 20。已验证身份可通过 `follows` 指向自己的上一条请求，查询词「还有呢」会沿用原问题，并读取当前词典、目录与授权。相同请求键不能用于不同的输入。批量查询发送到 `POST /api/borrow-cart/batch`，请求体为 `{"queries":[...]}`，最多 24 条，整批使用同一个发布版号。
 
+批量里的每条请求代表一个同时上课的班级。每班按自己的电池特征与保底里程先得到一份可用备选（`dispatch.alternatives`），整批再按各班备选做一台车只派一班的匹配：后来的班可以在早先的班改选自己的备选时拿走同一台车，只有确实无法重排时才得到 `outcome=NO_CART`。早报的短程课因此不能长期占住长程课才能跑完全程的车。撤单停用或剩余电量跑不够的车已在校验阶段被排除，不会进入任何一班的备选，排位再高也不派。`dispatch.preference_rank` 是该车在本班备选中的名次。回滚整批仍读同一个发布版号，`edition` 与各结果的 `versions` 一致。
+
 | 请求字段 | JSON 类型 | 示例 |
 |---|---|---|
 | `distance_km` | 数值 | `2.0` |
@@ -42,7 +44,7 @@
 | `POST /api/signals` | `event`, `target`, `kind`, `revision`, `at`, `data` | 按目标修订号写入实时事件，重试使用原事件键。 |
 | `GET /api/state` | 操作员身份 | 查看版本历史和近期响应汇总。 |
 
-发布响应的 `impact` 下用 `charger_coverage` 展示本版业务目录。运行状态的 `traffic.cart_dispatch` 汇总近期查询中实际出具的结果和拒绝原因。
+发布响应的 `impact` 下用 `charger_coverage` 展示本版业务目录。运行状态的 `traffic.cart_dispatch` 汇总近期查询中实际出具的结果和拒绝原因；`traffic.allocations` 按 `ASSIGNED` / `NO_CART` 统计各班最终拿到的车位或结果。
 
 来源行具有 `key`、`revision`、`label`、`body`、`market`、`group`、`opens`、`closes`、`audience`、`tags` 和领域专用的 `fields`。词典条目包括 `term`、`target`、`locale`、`from`、`until` 与 `priority`。增量撤单只提交 `key`、`revision` 和 `withdraw: true`。时间窗口采用左闭右开。
 

@@ -20,8 +20,8 @@ def guard(connection, owner, request, message):
     return old,key
 
 
-def issue(connection, original, owner, stamp, frame, terms, retrieval, policy):
-    receipt = render(frame,terms,retrieval,policy)
+def issue(connection, original, owner, stamp, frame, terms, retrieval, policy, slot=None):
+    receipt = render(frame,terms,retrieval,policy,slot)
     response = receipt.summary()
     payload = stable(response)
     if original and payload == stable(original['result']):
@@ -52,6 +52,7 @@ def reconcile(connection, capacity=150):
             raise RuntimeError('stored disposition does not reconcile')
         reasons.update(receipt['filters'])
     return {'recent_receipts':len(receipts),'outcomes':dict(Counter(r['status'] for r in receipts)),
+            'allocations':dict(Counter(r.get('dispatch',{}).get('outcome','UNKNOWN') for r in receipts)),
             'by_edition':dict(Counter(str(r['edition']) for r in receipts)),
             'observed_signal_head':max((r['signal_head'] for r in receipts),default=0),
             'uncovered':sum(not r['metrics']['query_coverage'] for r in receipts),
